@@ -156,7 +156,7 @@ static int producer_fn(void *data)
 
 	batch = kmalloc_array(SCAN_BATCH, sizeof(*batch), GFP_KERNEL);
 	if (!batch) {
-		pr_err("[Producer-%ld] out of memory\n", id + 1);
+		/* The allocator has already logged the failure. */
 		while (!kthread_should_stop())
 			schedule_timeout_interruptible(HZ);
 		return -ENOMEM;
