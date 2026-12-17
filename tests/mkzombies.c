@@ -2,7 +2,11 @@
 /*
  * Zombie factory and reaping timer for the zombie-killer module tests.
  *
- * Usage: mkzombies <count> <uid> <timeout seconds> <load command>
+ * Usage: mkzombies [-r] <count> <uid> <timeout seconds> <load command>
+ *
+ * With -r the parents stay root and only the zombies run as <uid>; a correct
+ * module must then leave them alone, because it only signals parents owned
+ * by the target user.
  *
  *  1. Becomes a child subreaper, so orphans are re-parented to it.
  *  2. Starts <count> parent processes running as <uid>. Each parent forks
@@ -65,13 +69,18 @@ static int find(const pid_t *v, int n, pid_t pid)
 
 int main(int argc, char **argv)
 {
-	int count, timeout, i, pfd[2], reaped = 0, ready;
+	int count, timeout, i, pfd[2], reaped = 0, ready, root_parents = 0;
 	pid_t *parents, *zombies, loader, w;
 	uid_t uid;
 	double t0, t1, deadline;
 
+	if (argc > 1 && !strcmp(argv[1], "-r")) {
+		root_parents = 1;
+		argv++;
+		argc--;
+	}
 	if (argc != 5) {
-		fprintf(stderr, "usage: %s <count> <uid> <timeout s> <load command>\n",
+		fprintf(stderr, "usage: %s [-r] <count> <uid> <timeout s> <load command>\n",
 			argv[0]);
 		return 2;
 	}
@@ -99,11 +108,14 @@ int main(int argc, char **argv)
 			pid_t child;
 
 			close(pfd[0]);
-			if (setgid(uid) || setuid(uid))
+			if (!root_parents && (setgid(uid) || setuid(uid)))
 				_exit(3);
 			child = fork();
-			if (child == 0)
+			if (child == 0) {
+				if (root_parents && (setgid(uid) || setuid(uid)))
+					_exit(3);
 				_exit(0);
+			}
 			if (write(pfd[1], &child, sizeof(child)) != sizeof(child))
 				_exit(4);
 			for (;;)

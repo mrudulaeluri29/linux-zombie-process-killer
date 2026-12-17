@@ -16,10 +16,10 @@ static int cons = 0;
 static int size = 0;
 static int uid = 0;
 
-module_param(prod, int, 0);
-module_param(cons, int, 0);
-module_param(size, int, 0);
-module_param(uid, int, 0);
+module_param(prod, int, 0444);
+module_param(cons, int, 0444);
+module_param(size, int, 0444);
+module_param(uid, int, 0444);
 
 static struct semaphore empty;
 static struct semaphore full;
@@ -79,31 +79,64 @@ static int consumer_fn(void *data) {
     return 0;
 }
 
+static void stop_all(void) {
+    int i;
+    if (producer_thread && !IS_ERR(producer_thread))
+        kthread_stop(producer_thread);
+    for (i = 0; consumer_threads && i < cons; i++)
+        if (consumer_threads[i] && !IS_ERR(consumer_threads[i]))
+            kthread_stop(consumer_threads[i]);
+    kfree(buffer);
+    kfree(consumer_threads);
+}
+
 static int __init zombie_killer_init(void) {
     int i;
+
+    if (prod < 1 || cons < 1 || size < 1 || uid < 0) {
+        pr_err("zombie killer: need prod >= 1, cons >= 1, size >= 1 and uid >= 0\n");
+        return -EINVAL;
+    }
+    if (prod != 1) {
+        pr_err("zombie killer: only one producer is supported\n");
+        return -EINVAL;
+    }
     sema_init(&empty, size);
     sema_init(&full, 0);
     buffer = kmalloc_array(size, sizeof(struct task_struct *), GFP_KERNEL);
-    consumer_threads = kmalloc_array(cons, sizeof(struct task_struct *), GFP_KERNEL);
-
-    producer_thread = kthread_run(producer_fn, NULL, "Producer-1");
+    consumer_threads = kcalloc(cons, sizeof(struct task_struct *), GFP_KERNEL);
+    if (!buffer || !consumer_threads) {
+        stop_all();
+        return -ENOMEM;
+    }
 
     for (i = 0; i < cons; i++) {
         int *id = kmalloc(sizeof(int), GFP_KERNEL);
+        if (!id) {
+            stop_all();
+            return -ENOMEM;
+        }
         *id = i + 1;
         consumer_threads[i] = kthread_run(consumer_fn, id, "Consumer-%d", *id);
+        if (IS_ERR(consumer_threads[i])) {
+            int ret = PTR_ERR(consumer_threads[i]);
+            kfree(id);
+            stop_all();
+            return ret;
+        }
+    }
+
+    producer_thread = kthread_run(producer_fn, NULL, "Producer-1");
+    if (IS_ERR(producer_thread)) {
+        int ret = PTR_ERR(producer_thread);
+        stop_all();
+        return ret;
     }
     return 0;
 }
 
 static void __exit zombie_killer_exit(void) {
-    int i;
-    kthread_stop(producer_thread);
-    for (i = 0; i < cons; i++)
-        kthread_stop(consumer_threads[i]);
-
-    kfree(buffer);
-    kfree(consumer_threads);
+    stop_all();
 }
 
 module_init(zombie_killer_init);
