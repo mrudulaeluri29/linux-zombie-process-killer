@@ -1,0 +1,19 @@
+make -C /work/k/linux-7.3.9-nodebug M=/work/src/linux-zombie-process-killer modules
+make[1]: Entering directory '/work/k/linux-7.3.9-nodebug'
+make[2]: Entering directory '/work/src/linux-zombie-process-killer'
+  CC [M]  producer_consumer.o
+  MODPOST Module.symvers
+  CC [M]  producer_consumer.mod.o
+  CC [M]  .module-common.o
+  LD [M]  producer_consumer.ko
+make[2]: Leaving directory '/work/src/linux-zombie-process-killer'
+make[1]: Leaving directory '/work/k/linux-7.3.9-nodebug'
+zombies  consumers     median_ms runs_ms
+100      1                  53.1  64.6 49.3 53.1
+100      2                  51.4  50.3 52.7 51.4
+100      4                  53.9  54.6 46.5 53.9
+100      8                  83.1  55.7 87.7 83.1
+1000     1                 136.7  136.7 128.7 212.5
+1000     2                  88.0  147.5 88.0 76.5
+1000     4                  77.0  69.0 77.0 186.7
+1000     8                  74.4  146.3 74.4 71.1

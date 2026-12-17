@@ -1,0 +1,73 @@
+make -C /work/linux-7.3.9 M=/work/src/linux-zombie-process-killer modules
+make[1]: Entering directory '/work/linux-7.3.9'
+make[2]: Entering directory '/work/src/linux-zombie-process-killer'
+  CC [M]  producer_consumer.o
+  MODPOST Module.symvers
+WARNING: modpost: producer_consumer.ko: missing MODULE_DESCRIPTION()
+  CC [M]  producer_consumer.mod.o
+  CC [M]  .module-common.o
+  LD [M]  producer_consumer.ko
+make[2]: Leaving directory '/work/src/linux-zombie-process-killer'
+make[1]: Leaving directory '/work/linux-7.3.9'
+zombies=200 reaped=200 elapsed_ms=389.5
+ok 1 - prod=1 cons=1 size=1 uid=1500: all 200 zombies reaped
+ok 2 - prod=1 cons=1 size=1 uid=1500: no zombie consumed twice
+ok 3 - prod=1 cons=1 size=1 uid=1500: unload completes
+zombies=200 reaped=200 elapsed_ms=476.0
+ok 4 - prod=1 cons=1 size=4 uid=1500: all 200 zombies reaped
+ok 5 - prod=1 cons=1 size=4 uid=1500: no zombie consumed twice
+ok 6 - prod=1 cons=1 size=4 uid=1500: unload completes
+zombies=200 reaped=200 elapsed_ms=366.5
+ok 7 - prod=1 cons=1 size=64 uid=1500: all 200 zombies reaped
+ok 8 - prod=1 cons=1 size=64 uid=1500: no zombie consumed twice
+ok 9 - prod=1 cons=1 size=64 uid=1500: unload completes
+zombies=200 reaped=200 elapsed_ms=372.1
+ok 10 - prod=1 cons=2 size=1 uid=1500: all 200 zombies reaped
+ok 11 - prod=1 cons=2 size=1 uid=1500: no zombie consumed twice
+ok 12 - prod=1 cons=2 size=1 uid=1500: unload completes
+zombies=200 reaped=200 elapsed_ms=393.4
+ok 13 - prod=1 cons=2 size=4 uid=1500: all 200 zombies reaped
+ok 14 - prod=1 cons=2 size=4 uid=1500: no zombie consumed twice
+ok 15 - prod=1 cons=2 size=4 uid=1500: unload completes
+Killed
+# prod=1 cons=2 size=64 uid=1500: # 200 zombies owned by uid 1500 are ready
+not ok 16 - prod=1 cons=2 size=64 uid=1500: the test harness (a root process) was killed
+not ok 17 - prod=1 cons=2 size=64 uid=1500: 27 zombies consumed more than once
+ok 18 - prod=1 cons=2 size=64 uid=1500: unload completes
+zombies=200 reaped=200 elapsed_ms=539.6
+ok 19 - prod=1 cons=4 size=1 uid=1500: all 200 zombies reaped
+ok 20 - prod=1 cons=4 size=1 uid=1500: no zombie consumed twice
+ok 21 - prod=1 cons=4 size=1 uid=1500: unload completes
+zombies=200 reaped=200 elapsed_ms=367.6
+ok 22 - prod=1 cons=4 size=4 uid=1500: all 200 zombies reaped
+ok 23 - prod=1 cons=4 size=4 uid=1500: no zombie consumed twice
+ok 24 - prod=1 cons=4 size=4 uid=1500: unload completes
+zombies=200 reaped=200 elapsed_ms=454.7
+ok 25 - prod=1 cons=4 size=64 uid=1500: all 200 zombies reaped
+ok 26 - prod=1 cons=4 size=64 uid=1500: no zombie consumed twice
+ok 27 - prod=1 cons=4 size=64 uid=1500: unload completes
+zombies=200 reaped=200 elapsed_ms=353.5
+ok 28 - prod=1 cons=8 size=1 uid=1500: all 200 zombies reaped
+ok 29 - prod=1 cons=8 size=1 uid=1500: no zombie consumed twice
+ok 30 - prod=1 cons=8 size=1 uid=1500: unload completes
+zombies=200 reaped=200 elapsed_ms=372.7
+ok 31 - prod=1 cons=8 size=4 uid=1500: all 200 zombies reaped
+ok 32 - prod=1 cons=8 size=4 uid=1500: no zombie consumed twice
+ok 33 - prod=1 cons=8 size=4 uid=1500: unload completes
+zombies=200 reaped=200 elapsed_ms=310.2
+ok 34 - prod=1 cons=8 size=64 uid=1500: all 200 zombies reaped
+ok 35 - prod=1 cons=8 size=64 uid=1500: no zombie consumed twice
+ok 36 - prod=1 cons=8 size=64 uid=1500: unload completes
+ok 37 - unload while work is pending completes
+not ok 38 - a root-owned parent was signalled (zombies=50 reaped=50 elapsed_ms=243.4)
+ok 39 - load with 2 producers, idle, unload completes
+not ok 40 - insmod size=0 cons=1 was accepted
+not ok 41 - insmod size=4 cons=0 was accepted
+not ok 42 - insmod size=4 cons=1 prod=0 was accepted
+not ok 43 - insmod size=-1 cons=1 was accepted
+not ok 44 - insmod size=4 cons=-2 was accepted
+ok 45 - kmemleak: no leaks
+ok 46 - kernel log: no KASAN, lockdep, RCU or atomic-sleep reports
+1..46
+# passed 38, failed 8
+RESULT: FAIL
