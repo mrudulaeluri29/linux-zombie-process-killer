@@ -208,7 +208,7 @@ static int producer_fn(void *data)
 	return 0;
 }
 
-/* Kill the parent of zombie @z. */
+/* Kill the parent of zombie @z, unless that parent must not be signalled. */
 static void kill_parent(struct task_struct *z, long id)
 {
 	struct task_struct *parent;
@@ -220,6 +220,15 @@ static void kill_parent(struct task_struct *z, long id)
 		return;
 	}
 	parent = rcu_dereference(z->real_parent);
+	/*
+	 * Never signal init or a kernel thread, and only signal parents
+	 * owned by the target user.
+	 */
+	if (is_global_init(parent) || task_tgid_nr(parent) == 1 ||
+	    (parent->flags & PF_KTHREAD) || !target_task(parent)) {
+		rcu_read_unlock();
+		return;
+	}
 	get_task_struct(parent);
 	zpid = task_pid_nr(z);
 	ppid = task_pid_nr(parent);
