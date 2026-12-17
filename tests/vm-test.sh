@@ -27,4 +27,4 @@ if [ "$MODE" = bench ]; then
 else
 	CMD="tests/run-tests.sh"
 fi
-vng --run "$KDIR" --memory 2G --cpus 4 --rwdir "$PWD" --exec "cd $PWD && $CMD"
+vng --run "$KDIR" --user root --memory 2G --cpus 4 --rwdir "$PWD" --exec "cd $PWD && $CMD"
